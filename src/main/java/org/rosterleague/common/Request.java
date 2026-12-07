@@ -17,6 +17,8 @@ import java.util.List;
 public interface Request {
     void addPlayer(String playerId, String teamId);
 
+    void addSalaryBonus(String teamId, double bonus);
+
     void createLeague(LeagueDetails leagueDetails);
 
     void createPlayer(String id, String name, String position, double salary);
@@ -56,6 +58,8 @@ public interface Request {
     TeamDetails getTeam(String teamId);
 
     List<TeamDetails> getTeamsOfLeague(String leagueId);
+
+    void recordGame(String firstTeamId, String secondTeamId, int firstScore, int secondScore);
 
     void removeLeague(String leagueId);
 

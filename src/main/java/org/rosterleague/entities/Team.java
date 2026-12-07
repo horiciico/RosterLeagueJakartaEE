@@ -34,6 +34,8 @@ public class Team implements Serializable {
     private String city;
     private Collection<Player> players;
     private League league;
+    private int points;
+    private int goalDifference;
     
     /** Creates a new instance of Team */
     public Team() {
@@ -94,6 +96,32 @@ public class Team implements Serializable {
         this.league = league;
     }
     
+    public int getPoints() {
+        return points;
+    }
+
+    public void setPoints(int points) {
+        this.points = points;
+    }
+
+    public int getGoalDifference() {
+        return goalDifference;
+    }
+
+    public void setGoalDifference(int goalDifference) {
+        this.goalDifference = goalDifference;
+    }
+
+    /** Awards 3 points for a win, 1 for a draw and 0 for a loss. */
+    public void addGameResult(int scored, int conceded) {
+        goalDifference += scored - conceded;
+        if (scored > conceded) {
+            points += 3;
+        } else if (scored == conceded) {
+            points += 1;
+        }
+    }
+
     public void addPlayer(Player player) {
         this.getPlayers().add(player);
     }

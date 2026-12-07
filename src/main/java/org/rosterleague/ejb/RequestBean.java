@@ -78,6 +78,19 @@ public class RequestBean implements Request, Serializable {
     }
 
     @Override
+    public void addSalaryBonus(String teamId, double bonus) {
+        logger.info("addSalaryBonus");
+        try {
+            Team team = em.find(Team.class, teamId);
+            for (Player player : team.getPlayers()) {
+                player.setSalary(player.getSalary() + bonus);
+            }
+        } catch (Exception ex) {
+            throw new EJBException(ex);
+        }
+    }
+
+    @Override
     public void removePlayer(String playerId) {
         logger.info("removePlayer");
         try {
@@ -147,7 +160,7 @@ public class RequestBean implements Request, Serializable {
         }
 
         for (Team team : teams) {
-            TeamDetails teamDetails = new TeamDetails(team.getId(), team.getName(), team.getCity());
+            TeamDetails teamDetails = new TeamDetails(team.getId(), team.getName(), team.getCity(), team.getPoints(), team.getGoalDifference());
             detailsList.add(teamDetails);
         }
         return detailsList;
@@ -437,6 +450,27 @@ public class RequestBean implements Request, Serializable {
     }
 
     @Override
+    public void recordGame(String firstTeamId, String secondTeamId, int firstScore, int secondScore) {
+        logger.info("recordGame");
+        try {
+            Team first = em.find(Team.class, firstTeamId);
+            Team second = em.find(Team.class, secondTeamId);
+
+            if (firstTeamId.equals(secondTeamId) || !first.getLeague().getId().equals(second.getLeague().getId())) {
+                throw new IllegalArgumentException("A game needs two different teams from the same league.");
+            }
+            if (firstScore < 0 || secondScore < 0) {
+                throw new IllegalArgumentException("Scores cannot be negative.");
+            }
+
+            first.addGameResult(firstScore, secondScore);
+            second.addGameResult(secondScore, firstScore);
+        } catch (Exception ex) {
+            throw new EJBException(ex);
+        }
+    }
+
+    @Override
     public void removeTeam(String teamId) {
         logger.info("removeTeam");
         try {
@@ -447,6 +481,7 @@ public class RequestBean implements Request, Serializable {
                 player.dropTeam(team);
             }
 
+            team.getLeague().dropTeam(team);
             em.remove(team);
         } catch (Exception ex) {
             throw new EJBException(ex);
@@ -460,7 +495,7 @@ public class RequestBean implements Request, Serializable {
 
         try {
             Team team = em.find(Team.class, teamId);
-            teamDetails = new TeamDetails(team.getId(), team.getName(), team.getCity());
+            teamDetails = new TeamDetails(team.getId(), team.getName(), team.getCity(), team.getPoints(), team.getGoalDifference());
         } catch (Exception ex) {
             throw new EJBException(ex);
         }
