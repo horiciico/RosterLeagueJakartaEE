@@ -343,12 +343,17 @@ public class MainServlet extends HttpServlet {
                 }
             }
 
-            playTournament("L5", "Champions League", random);
+            playTournament("L5", "Champions League", true, random);
 
             for (TeamDetails team : ejbRequest.getTeamsOfLeague("L5")) {
                 ejbRequest.moveTeamToLeague(team.getId(), "L6");
             }
-            playTournament("L6", "UEFA Super Cup", random);
+            playTournament("L6", "UEFA Super Cup", true, random);
+
+            for (TeamDetails team : ejbRequest.getTeamsOfLeague("L6")) {
+                ejbRequest.moveTeamToLeague(team.getId(), "L7");
+            }
+            playTournament("L7", "FIFA International Cup", false, random);
 
         } catch (Exception ex) {
             printer.println("Caught an exception: " + ex.getClass() + " : " + ex.getMessage());
@@ -356,8 +361,8 @@ public class MainServlet extends HttpServlet {
         }
     }
 
-    /** Plays a round robin, pays the bonuses to the top three and removes the last team. */
-    private void playTournament(String leagueId, String name, Random random) {
+    /** Plays a round robin, pays the bonuses to the top three and optionally removes the last team. */
+    private void playTournament(String leagueId, String name, boolean removeLast, Random random) {
         // Every team plays every other team once
         List<TeamDetails> teams = ejbRequest.getTeamsOfLeague(leagueId);
         printer.println(name + " matches: ");
@@ -389,11 +394,13 @@ public class MainServlet extends HttpServlet {
             printDetailsList(ejbRequest.getPlayersOfTeam(team.getId()));
         }
 
-        TeamDetails last = standings.get(standings.size() - 1);
-        printer.println("Removing last team: " + last.getName());
-        ejbRequest.removeTeam(last.getId());
-        printer.println("Teams left after the " + name + ": ");
-        printDetailsList(ejbRequest.getTeamsOfLeague(leagueId));
+        if (removeLast) {
+            TeamDetails last = standings.get(standings.size() - 1);
+            printer.println("Removing last team: " + last.getName());
+            ejbRequest.removeTeam(last.getId());
+            printer.println("Teams left after the " + name + ": ");
+            printDetailsList(ejbRequest.getTeamsOfLeague(leagueId));
+        }
     }
 
     private void removeInfo() {
