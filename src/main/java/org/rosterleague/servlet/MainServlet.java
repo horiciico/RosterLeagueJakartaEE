@@ -343,46 +343,57 @@ public class MainServlet extends HttpServlet {
                 }
             }
 
-            // Every team plays every other team once: 10 matches
-            printer.println("Champions League matches: ");
-            for (int i = 0; i < teams.size(); i++) {
-                for (int j = i + 1; j < teams.size(); j++) {
-                    int firstScore = random.nextInt(6);
-                    int secondScore = random.nextInt(6);
-                    ejbRequest.recordGame(teams.get(i).getId(), teams.get(j).getId(), firstScore, secondScore);
-                    printer.println(teams.get(i).getName() + " " + firstScore + " - " + secondScore + " " + teams.get(j).getName());
-                }
+            playTournament("L5", "Champions League", random);
+
+            for (TeamDetails team : ejbRequest.getTeamsOfLeague("L5")) {
+                ejbRequest.moveTeamToLeague(team.getId(), "L6");
             }
-            printer.println();
-
-            // Standings: points, then goal difference, then name
-            List<TeamDetails> standings = new ArrayList<>(ejbRequest.getTeamsOfLeague("L5"));
-            standings.sort(Comparator.comparingInt(TeamDetails::getPoints).reversed()
-                    .thenComparing(TeamDetails::getGoalDifference, Comparator.reverseOrder())
-                    .thenComparing(TeamDetails::getName));
-            printer.println("Champions League standings: ");
-            printDetailsList(standings);
-
-            double[] bonuses = {30000, 20000, 10000};
-            for (int i = 0; i < bonuses.length; i++) {
-                ejbRequest.addSalaryBonus(standings.get(i).getId(), bonuses[i]);
-            }
-
-            for (TeamDetails team : standings) {
-                printer.println("Players of " + team.getName() + " after bonuses: ");
-                printDetailsList(ejbRequest.getPlayersOfTeam(team.getId()));
-            }
-
-            TeamDetails last = standings.get(standings.size() - 1);
-            printer.println("Removing last team: " + last.getName());
-            ejbRequest.removeTeam(last.getId());
-            printer.println("Teams left for the next tournament: ");
-            printDetailsList(ejbRequest.getTeamsOfLeague("L5"));
+            playTournament("L6", "UEFA Super Cup", random);
 
         } catch (Exception ex) {
             printer.println("Caught an exception: " + ex.getClass() + " : " + ex.getMessage());
             ex.printStackTrace(printer);
         }
+    }
+
+    /** Plays a round robin, pays the bonuses to the top three and removes the last team. */
+    private void playTournament(String leagueId, String name, Random random) {
+        // Every team plays every other team once
+        List<TeamDetails> teams = ejbRequest.getTeamsOfLeague(leagueId);
+        printer.println(name + " matches: ");
+        for (int i = 0; i < teams.size(); i++) {
+            for (int j = i + 1; j < teams.size(); j++) {
+                int firstScore = random.nextInt(6);
+                int secondScore = random.nextInt(6);
+                ejbRequest.recordGame(teams.get(i).getId(), teams.get(j).getId(), firstScore, secondScore);
+                printer.println(teams.get(i).getName() + " " + firstScore + " - " + secondScore + " " + teams.get(j).getName());
+            }
+        }
+        printer.println();
+
+        // Standings: points, then goal difference, then name
+        List<TeamDetails> standings = new ArrayList<>(ejbRequest.getTeamsOfLeague(leagueId));
+        standings.sort(Comparator.comparingInt(TeamDetails::getPoints).reversed()
+                .thenComparing(TeamDetails::getGoalDifference, Comparator.reverseOrder())
+                .thenComparing(TeamDetails::getName));
+        printer.println(name + " standings: ");
+        printDetailsList(standings);
+
+        double[] bonuses = {30000, 20000, 10000};
+        for (int i = 0; i < bonuses.length; i++) {
+            ejbRequest.addSalaryBonus(standings.get(i).getId(), bonuses[i]);
+        }
+
+        for (TeamDetails team : standings) {
+            printer.println("Players of " + team.getName() + " after bonuses: ");
+            printDetailsList(ejbRequest.getPlayersOfTeam(team.getId()));
+        }
+
+        TeamDetails last = standings.get(standings.size() - 1);
+        printer.println("Removing last team: " + last.getName());
+        ejbRequest.removeTeam(last.getId());
+        printer.println("Teams left after the " + name + ": ");
+        printDetailsList(ejbRequest.getTeamsOfLeague(leagueId));
     }
 
     private void removeInfo() {

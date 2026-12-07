@@ -59,6 +59,8 @@ public interface Request {
 
     List<TeamDetails> getTeamsOfLeague(String leagueId);
 
+    void moveTeamToLeague(String teamId, String leagueId);
+
     void recordGame(String firstTeamId, String secondTeamId, int firstScore, int secondScore);
 
     void removeLeague(String leagueId);

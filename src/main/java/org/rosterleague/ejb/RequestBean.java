@@ -470,6 +470,24 @@ public class RequestBean implements Request, Serializable {
         }
     }
 
+    /** Enters a team into another league, starting again from zero points. */
+    @Override
+    public void moveTeamToLeague(String teamId, String leagueId) {
+        logger.info("moveTeamToLeague");
+        try {
+            Team team = em.find(Team.class, teamId);
+            League league = em.find(League.class, leagueId);
+
+            team.getLeague().dropTeam(team);
+            team.setLeague(league);
+            league.addTeam(team);
+            team.setPoints(0);
+            team.setGoalDifference(0);
+        } catch (Exception ex) {
+            throw new EJBException(ex);
+        }
+    }
+
     @Override
     public void removeTeam(String teamId) {
         logger.info("removeTeam");
