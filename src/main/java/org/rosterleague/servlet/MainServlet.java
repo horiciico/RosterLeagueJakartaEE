@@ -371,7 +371,11 @@ public class MainServlet extends HttpServlet {
                 int firstScore = random.nextInt(6);
                 int secondScore = random.nextInt(6);
                 ejbRequest.recordGame(teams.get(i).getId(), teams.get(j).getId(), firstScore, secondScore);
-                printer.println(teams.get(i).getName() + " " + firstScore + " - " + secondScore + " " + teams.get(j).getName());
+                // Points each team earned in this match
+                int firstPoints = firstScore > secondScore ? 3 : firstScore == secondScore ? 1 : 0;
+                int secondPoints = secondScore > firstScore ? 3 : firstScore == secondScore ? 1 : 0;
+                printer.printf("\"%s\":%d - \"%s\":%d - match:%d-%d%n",
+                        teams.get(i).getName(), firstPoints, teams.get(j).getName(), secondPoints, firstScore, secondScore);
             }
         }
         printer.println();
@@ -389,10 +393,15 @@ public class MainServlet extends HttpServlet {
             ejbRequest.addSalaryBonus(standings.get(i).getId(), bonuses[i]);
         }
 
-        for (TeamDetails team : standings) {
-            printer.println("Players of " + team.getName() + " after bonuses: ");
-            printDetailsList(ejbRequest.getPlayersOfTeam(team.getId()));
+        // Salaries shown include this tournament's bonus
+        for (int place = 1; place <= standings.size(); place++) {
+            TeamDetails team = standings.get(place - 1);
+            for (PlayerDetails player : ejbRequest.getPlayersOfTeam(team.getId())) {
+                printer.printf("\"%s\", place %d, \"%s\", player %s - %.0f%n",
+                        name, place, team.getName(), player.getName(), player.getSalary());
+            }
         }
+        printer.println();
 
         if (removeLast) {
             TeamDetails last = standings.get(standings.size() - 1);
